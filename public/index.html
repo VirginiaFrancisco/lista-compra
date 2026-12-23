@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lista de la compra</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 48px 16px;
+      background: #F6F7F5;
+      color: #1F2A24;
+      font: 18px/1.5 system-ui, sans-serif;
+    }
+
+    main {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 32px;
+      background: #FFFFFF;
+      border-radius: 8px;
+    }
+
+    h1 {
+      margin: 0 0 24px;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+        "etiqueta etiqueta"
+        "campo boton"
+        "mensaje mensaje";
+      column-gap: 12px;
+    }
+
+    label {
+      grid-area: etiqueta;
+      margin-bottom: 8px;
+    }
+
+    input,
+    button {
+      width: 100%;
+      height: 48px;
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    input {
+      grid-area: campo;
+      min-width: 0;
+      padding: 0 12px;
+      border: 1px solid #1F2A24;
+      background: #FFFFFF;
+      color: #1F2A24;
+    }
+
+    /* Con 19 px y negrita, el blanco sobre el verde cumple el contraste AAA. */
+    button {
+      grid-area: boton;
+      padding: 0 24px;
+      border: 0;
+      background: #1E6B4A;
+      color: #FFFFFF;
+      font-size: 19px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    input:focus-visible,
+    button:focus-visible {
+      outline: 3px solid #1F2A24;
+      outline-offset: 2px;
+    }
+
+    #mensaje {
+      grid-area: mensaje;
+      margin: 0;
+    }
+
+    #mensaje:not(:empty) {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* El rojo va en el icono: como texto no llega al contraste AAA. */
+    #mensaje:not(:empty)::before {
+      content: "\26A0\FE0E" / "";
+      color: #B3261E;
+    }
+
+    #vacia {
+      margin: 24px 0 0;
+    }
+
+    ul {
+      margin: 24px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    ul:empty {
+      display: none;
+    }
+
+    li {
+      padding: 12px 0;
+      overflow-wrap: anywhere;
+    }
+
+    li + li {
+      border-top: 1px solid #1F2A2433;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 0;
+      }
+
+      main {
+        padding: 24px 16px;
+        border-radius: 0;
+      }
+
+      form {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "etiqueta"
+          "campo"
+          "mensaje"
+          "boton";
+      }
+
+      button {
+        margin-top: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Lista de la compra</h1>
+
+    <form id="formulario">
+      <label for="nombre">Producto</label>
+      <input id="nombre" type="text" autocomplete="off">
+      <p id="mensaje" role="alert"></p>
+      <button type="submit">Añadir</button>
+    </form>
+    <p id="vacia" hidden>Todavía no hay productos</p>
+    <ul id="lista"></ul>
+  </main>
+
+  <script>
+    const formulario = document.getElementById('formulario');
+    const campo = document.getElementById('nombre');
+    const mensaje = document.getElementById('mensaje');
+    const vacia = document.getElementById('vacia');
+    const lista = document.getElementById('lista');
+
+    function mostrarLista(productos) {
+      vacia.hidden = productos.length > 0;
+      lista.replaceChildren(...productos.map((producto) => {
+        const elemento = document.createElement('li');
+        elemento.textContent = producto;
+        return elemento;
+      }));
+    }
+
+    // Devuelve { ok, datos }, o null si no se puede conectar con el servidor.
+    async function pedirProductos(opciones) {
+      try {
+        const respuesta = await fetch('/productos', opciones);
+        return { ok: respuesta.ok, datos: await respuesta.json() };
+      } catch {
+        mensaje.textContent = 'No se ha podido conectar. Inténtalo de nuevo';
+        return null;
+      }
+    }
+
+    async function cargarLista() {
+      const respuesta = await pedirProductos();
+      if (respuesta) {
+        mostrarLista(respuesta.datos);
+      }
+    }
+
+    formulario.addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      const respuesta = await pedirProductos({
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre: campo.value }),
+      });
+      if (!respuesta) {
+        return;
+      }
+      if (respuesta.ok) {
+        mostrarLista(respuesta.datos);
+        campo.value = '';
+        mensaje.textContent = '';
+      } else {
+        mensaje.textContent = respuesta.datos.error;
+      }
+    });
+
+    cargarLista();
+  </script>
+</body>
+</html>
