@@ -22,6 +22,7 @@ Haz solo lo que se pide. No añadas funciones extra.
 Al terminar, dime qué has decidido tú que no estuviera en la historia ni en el plan
 Cada criterio de aceptación necesita al menos una prueba automática.
 En la página, muestra lo que escribe el usuario con textContent, nunca con innerHTML.
+Todas las pantallas deben seguir docs/estilo.md.
 
 Comandos
 Pasar las pruebas: node --test

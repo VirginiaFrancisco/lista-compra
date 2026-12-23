@@ -17,6 +17,7 @@ async function abrirPagina(fetch) {
     formulario: { addEventListener: (_, funcion) => { elementos.formulario.enviar = funcion; } },
     nombre: { value: '' },
     mensaje: { textContent: '' },
+    vacia: { hidden: true },
     lista: { productos: [], replaceChildren: (...hijos) => { elementos.lista.productos = hijos.map((hijo) => hijo.textContent); } },
   };
   const document = {
@@ -27,6 +28,14 @@ async function abrirPagina(fetch) {
   await esperar();
   return elementos;
 }
+
+test('El aviso de lista vacía solo aparece cuando no hay productos', async () => {
+  const conProductos = (productos) => async () => ({ ok: true, json: async () => productos });
+
+  assert.equal((await abrirPagina(conProductos([]))).vacia.hidden, false);
+  assert.equal((await abrirPagina(conProductos(['Pan']))).vacia.hidden, true);
+  assert.equal((await abrirPagina(fallarConexion)).vacia.hidden, true);
+});
 
 async function fallarConexion() {
   throw new TypeError('Failed to fetch');
