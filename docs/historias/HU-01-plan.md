@@ -17,3 +17,8 @@ Ni librerías, ni usuarios, ni botones de borrar o editar.
 Pruebas
 Criterios 1, 2 y 3: pruebas de anadirProducto en tests/lista.test.js.
 Criterio 4: prueba en tests/servidor.test.js que añade un producto y vuelve a pedir la lista. Usa un archivo temporal, no los datos reales.
+
+## Cómo es la pantalla
+- Arriba, el título. Debajo, el campo y el botón en la misma línea; en el móvil, uno debajo del otro.
+- El mensaje de error, justo debajo del campo.
+- Cada producto, en su propia fila, con una línea fina de separación.
