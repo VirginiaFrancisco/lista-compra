@@ -30,25 +30,40 @@
       }));
     }
 
+    // Devuelve { ok, datos }, o null si no se puede conectar con el servidor.
+    async function pedirProductos(opciones) {
+      try {
+        const respuesta = await fetch('/productos', opciones);
+        return { ok: respuesta.ok, datos: await respuesta.json() };
+      } catch {
+        mensaje.textContent = 'No se ha podido conectar. Inténtalo de nuevo';
+        return null;
+      }
+    }
+
     async function cargarLista() {
-      const respuesta = await fetch('/productos');
-      mostrarLista(await respuesta.json());
+      const respuesta = await pedirProductos();
+      if (respuesta) {
+        mostrarLista(respuesta.datos);
+      }
     }
 
     formulario.addEventListener('submit', async (evento) => {
       evento.preventDefault();
-      const respuesta = await fetch('/productos', {
+      const respuesta = await pedirProductos({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nombre: campo.value }),
       });
-      const datos = await respuesta.json();
+      if (!respuesta) {
+        return;
+      }
       if (respuesta.ok) {
-        mostrarLista(datos);
+        mostrarLista(respuesta.datos);
         campo.value = '';
         mensaje.textContent = '';
       } else {
-        mensaje.textContent = datos.error;
+        mensaje.textContent = respuesta.datos.error;
       }
     });
 

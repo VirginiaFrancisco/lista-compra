@@ -4,7 +4,7 @@ Qué es
 Una lista de la compra que se usa desde el navegador.
 
 Tecnologías
-Servidor: Node.js, sin librerías.
+Servidor: Node.js 26, sin librerías.
 Página: un solo archivo HTML con su JavaScript.
 Datos: un archivo JSON.
 
