@@ -13,11 +13,13 @@
     <input id="nombre" type="text" autocomplete="off">
     <button type="submit">Añadir</button>
   </form>
+  <p id="mensaje" role="alert"></p>
   <ul id="lista"></ul>
 
   <script>
     const formulario = document.getElementById('formulario');
     const campo = document.getElementById('nombre');
+    const mensaje = document.getElementById('mensaje');
     const lista = document.getElementById('lista');
 
     function mostrarLista(productos) {
@@ -40,9 +42,13 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nombre: campo.value }),
       });
+      const datos = await respuesta.json();
       if (respuesta.ok) {
-        mostrarLista(await respuesta.json());
+        mostrarLista(datos);
         campo.value = '';
+        mensaje.textContent = '';
+      } else {
+        mensaje.textContent = datos.error;
       }
     });
 

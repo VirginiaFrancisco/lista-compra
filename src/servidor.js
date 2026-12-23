@@ -31,7 +31,11 @@ async function atender(peticion, respuesta, rutaDatos) {
     responderJson(respuesta, 200, leerLista(rutaDatos));
   } else if (ruta === 'POST /productos') {
     const { nombre } = JSON.parse(await leerCuerpo(peticion));
-    const lista = anadirProducto(leerLista(rutaDatos), nombre);
+    const { lista, error } = anadirProducto(leerLista(rutaDatos), nombre);
+    if (error) {
+      responderJson(respuesta, 400, { error });
+      return;
+    }
     guardarLista(lista, rutaDatos);
     responderJson(respuesta, 201, lista);
   } else {
