@@ -11,4 +11,9 @@ function leerLista(ruta = RUTA_DATOS) {
   return JSON.parse(fs.readFileSync(ruta, 'utf8'));
 }
 
-module.exports = { leerLista };
+function guardarLista(lista, ruta = RUTA_DATOS) {
+  fs.mkdirSync(path.dirname(ruta), { recursive: true });
+  fs.writeFileSync(ruta, JSON.stringify(lista, null, 2));
+}
+
+module.exports = { leerLista, guardarLista };

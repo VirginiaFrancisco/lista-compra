@@ -8,12 +8,16 @@
 <body>
   <h1>Lista de la compra</h1>
 
-  <label for="nombre">Producto</label>
-  <input id="nombre" type="text" autocomplete="off">
-  <button id="anadir" type="button">Añadir</button>
+  <form id="formulario">
+    <label for="nombre">Producto</label>
+    <input id="nombre" type="text" autocomplete="off">
+    <button type="submit">Añadir</button>
+  </form>
   <ul id="lista"></ul>
 
   <script>
+    const formulario = document.getElementById('formulario');
+    const campo = document.getElementById('nombre');
     const lista = document.getElementById('lista');
 
     function mostrarLista(productos) {
@@ -28,6 +32,19 @@
       const respuesta = await fetch('/productos');
       mostrarLista(await respuesta.json());
     }
+
+    formulario.addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      const respuesta = await fetch('/productos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre: campo.value }),
+      });
+      if (respuesta.ok) {
+        mostrarLista(await respuesta.json());
+        campo.value = '';
+      }
+    });
 
     cargarLista();
   </script>
