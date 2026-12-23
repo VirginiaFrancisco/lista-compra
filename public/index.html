@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lista de la compra</title>
+</head>
+<body>
+  <h1>Lista de la compra</h1>
+
+  <label for="nombre">Producto</label>
+  <input id="nombre" type="text" autocomplete="off">
+  <button id="anadir" type="button">Añadir</button>
+  <ul id="lista"></ul>
+
+  <script>
+    const lista = document.getElementById('lista');
+
+    function mostrarLista(productos) {
+      lista.replaceChildren(...productos.map((producto) => {
+        const elemento = document.createElement('li');
+        elemento.textContent = producto;
+        return elemento;
+      }));
+    }
+
+    async function cargarLista() {
+      const respuesta = await fetch('/productos');
+      mostrarLista(await respuesta.json());
+    }
+
+    cargarLista();
+  </script>
+</body>
+</html>
